@@ -1,0 +1,10 @@
+/* Добавяне на стил за фона на сайта */
+body {
+    background-color: #e0e0e0 ;
+}
+
+/* Пример за допълнителен бордър */
+input.form-control {
+    border: 2px solid #A9A9A9;
+    border-radius: 0.375rem;    /* Закръгляне на ъглите */
+}
