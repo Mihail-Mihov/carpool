@@ -1,0 +1,47 @@
+<div xmlns:th="http://www.thymeleaf.org"
+        class="modal fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);"
+     th:fragment="loginForm">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <form action="/login"
+                  hx-credentials="include"
+                  method="post"
+                  hx-post="/login"
+                  hx-target="#modal-container"
+                  hx-swap="innerHTML">
+<!--                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>-->
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Вход</h5>
+                    <button type="button" class="btn-close" aria-label="Затвори" onclick="closeModal()"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Потребителско име</label>
+                        <input type="text" id="username" name="username" class="form-control" autocomplete="username"
+                            th:value="${user?.username}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Парола</label>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password" class="form-control" autocomplete="current-password">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()">
+                                <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div th:if="${error}" class="text-danger mt-2" style="font-size: 0.9rem;">
+                        <span th:text="${error}">Грешка</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Вход</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Затвори</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,5 +1,6 @@
 package com.example.carpool.service.impl;
 
+import com.example.carpool.model.entity.Role;
 import com.example.carpool.model.entity.User;
 import com.example.carpool.model.entity.UserRoles;
 import com.example.carpool.repository.UserRepository;
@@ -40,10 +41,10 @@ public class UserDetailService implements UserDetailsService {
                 credentialsNonExpired, accountNonLocked, getAuthorities(user.getRoles()));
     }
 
-    private static List<SimpleGrantedAuthority> getAuthorities (Set<UserRoles> roles) {
+     public static List<SimpleGrantedAuthority> getAuthorities (Set<Role> roles) {
 
        return roles.stream()
-                .map(r -> new SimpleGrantedAuthority("ROLE_" + r.name()))
+                .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getName()))
                 .collect(Collectors.toList());
     }
 

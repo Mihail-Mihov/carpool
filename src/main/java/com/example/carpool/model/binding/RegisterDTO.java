@@ -1,27 +1,27 @@
 package com.example.carpool.model.binding;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import javax.management.relation.Role;
-import java.util.HashSet;
-import java.util.Set;
+import com.example.carpool.model.validator.PasswordMatches;
+import com.example.carpool.model.validator.ValidEmail;
+import jakarta.validation.constraints.*;
+import lombok.*;
 
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
+@PasswordMatches
 public class RegisterDTO {
 
+    @NotBlank
+    @Size(min = 6, message = "Потребителското име трябва да е поне 6 символа")
     private String username;
-    @Column( unique = true)
+    @NotBlank
+    @ValidEmail
     private String email;
+    @NotBlank(message = "Паролата е задължителна")
+    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$",
+            message = "Паролата трябва да съдържа поне 8 символа, буква и цифра")
     private String password;
-    private String provider;
-    @ElementCollection(fetch = FetchType.EAGER)
-    @Enumerated(EnumType.STRING)
-    private Set<Role> roles = new HashSet<>();
+    @NotBlank(message = "Полето е задължително")
+    private String matchingPassword;
 
     public String getUsername() {
         return username;
@@ -47,19 +47,11 @@ public class RegisterDTO {
         this.password = password;
     }
 
-    public String getProvider() {
-        return provider;
+    public String getMatchingPassword() {
+        return matchingPassword;
     }
 
-    public void setProvider(String provider) {
-        this.provider = provider;
-    }
-
-    public Set<Role> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(Set<Role> roles) {
-        this.roles = roles;
+    public void setMatchingPassword(String matchingPassword) {
+        this.matchingPassword = matchingPassword;
     }
 }

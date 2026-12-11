@@ -70,6 +70,12 @@
                 deleteRoute();
         });
 
+//        document.getElementById('addTripBtn').addEventListener('click', function() {
+//           const fromCity = document.getElementById('fromCity') ? document.getElementById('fromCity').value : "";
+//             const toCity = document.getElementById('toCity') ? document.getElementById('toCity').value : "";
+//        });
+
+
 
            // Функция за изтриване на маршрута
         async function deleteRoute() {
@@ -87,3 +93,50 @@
                     map.removeLayer(secondMarker);
                    }
               }
+
+   function closeModal() {
+        document.getElementById('modal-container').innerHTML = '';
+    }
+
+    function closeNewTripModal(){
+        document.getElementById('modal-trip-container').innerHTML = '';
+    }
+
+
+     document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+    document.body.addEventListener("htmx:afterOnLoad", function(evt) {
+        if (evt.detail.xhr.getResponseHeader("HX-Trigger") === "loginSuccess") {
+            closeModal();
+            location.reload();
+        }
+    });
+
+
+function updateFileName() {
+    const fileInput = document.getElementById('file-upload');
+    const fileNameSpan = document.getElementById('file-name');
+    fileNameSpan.textContent = fileInput.files.length > 0
+        ? fileInput.files[0].name
+        : "";
+}
+
+/// За разкриване на полето за паролата при логина
+function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('togglePasswordIcon');
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}

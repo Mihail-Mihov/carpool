@@ -2,7 +2,6 @@ package com.example.carpool.service.impl;
 
 import com.example.carpool.model.binding.AuthResponseDTO;
 import com.example.carpool.model.binding.LoginDTO;
-import com.example.carpool.model.binding.RefreshTokenRequest;
 import com.example.carpool.model.entity.RefreshToken;
 import com.example.carpool.model.entity.User;
 import com.example.carpool.repository.RefreshTokenRepository;
@@ -58,11 +57,7 @@ public class AuthServiceImpl implements AuthService {
         createOrUpdateRefreshToken(user, refreshToken, expiryDate);
 
         // Create the response
-        AuthResponseDTO authResponseDto = new AuthResponseDTO();
-        authResponseDto.setAccessToken(token);
-        authResponseDto.setRefreshToken(refreshToken);
-
-        return authResponseDto;
+        return new AuthResponseDTO(token, refreshToken);
     }
 
     @Override
@@ -85,51 +80,60 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    @Override
-    public void deleteRefreshTokenForUser(User user) {
-        refreshTokenRepository.deleteByUser(user);
-    }
-
-    @Override
-    public AuthResponseDTO refreshToken(RefreshTokenRequest refreshTokenRequest) {
-        // 01 - Extract the username from the refresh token
-        String userName = jwtService.extractUsername(refreshTokenRequest.getToken());
-
-        // 02 - Check if the user exists in the database
-        User user = userRepository.findByUsername(userName).orElseThrow(() ->
-                new RuntimeException("User not found"));
-
-        // 03 - Check the validity of the refresh token
-        RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("No refresh token found for user"));
-
-        if (!jwtService.isTokenValid(refreshTokenRequest.getToken(), user.getUsername())) {
-            throw new RuntimeException("Invalid refresh token");
-        }
-
-        // 04 - Create a manual authentication to generate a new token
-        Authentication authentication = new UsernamePasswordAuthenticationToken(
-                user.getUsername(),
-                null,  // Credentials are null here because it is token based authentication
-                null
-        );
-
-        // 05 - Generate a new JWT token
-        String newAccessToken = jwtService.generateToken(authentication);
-
-        // Generate a new refresh token
-        String newRefreshToken = jwtService.generateRefreshToken(authentication);
-
-        // Update the refresh token in the database
-        refreshToken.setToken(newRefreshToken);
-        refreshToken.setExpiryDate(Instant.now().plusSeconds(86400)); // 24 hours
-        refreshTokenRepository.save(refreshToken);
-
-        // Create the response containing the new JWT token and the refresh token
-        AuthResponseDTO authResponseDto = new AuthResponseDTO();
-        authResponseDto.setAccessToken(newAccessToken);
-        authResponseDto.setRefreshToken(newRefreshToken); // If you generate a new refresh token
-
-        return authResponseDto;
-    }
+//    @Override
+//    public void deleteRefreshTokenForUser(User user) {
+//        refreshTokenRepository.deleteByUser(user);
+//    }
+//
+//    @Override
+//    public AuthResponseDTO refreshToken(RefreshTokenRequest refreshTokenRequest) {
+//        // 01 - Extract the username from the refresh token
+//        String userName = jwtService.extractUsername(refreshTokenRequest.getToken());
+//
+//        // 02 - Check if the user exists in the database
+//        User user = userRepository.findByUsername(userName).orElseThrow(() ->
+//                new RuntimeException("User not found"));
+//
+//        // 03 - Check the validity of the refresh token
+//        RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
+//                .orElseThrow(() -> new RuntimeException("No refresh token found for user"));
+//
+//        if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
+//            refreshTokenRepository.delete(refreshToken);
+//            throw new RuntimeException("Refresh token expired");
+//        }
+//
+//        if (!jwtService.isTokenValid(refreshTokenRequest.getToken(), user.getUsername())) {
+//            throw new RuntimeException("Invalid refresh token");
+//        }
+//
+//        UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+//                user.getUsername(),
+//                user.getPassword(),
+//                getAuthorities(user.getRoles()) // Или просто Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"))
+//        );
+//
+//        // 04 - Create a manual authentication to generate a new token
+//        Authentication authentication = new UsernamePasswordAuthenticationToken(
+//                user.getUsername(),
+//                null,  // Credentials are null here because it is token based authentication
+//                null
+//        );
+//
+//        // 05 - Generate a new JWT token
+//        String newAccessToken = jwtService.generateToken(authentication);
+//
+//        // Generate a new refresh token
+//        String newRefreshToken = jwtService.generateRefreshToken(authentication);
+//
+//        // Update the refresh token in the database
+//        refreshToken.setToken(newRefreshToken);
+//        refreshToken.setExpiryDate(Instant.now().plusSeconds(86400)); // 24 hours
+//        refreshTokenRepository.save(refreshToken);
+//
+//        // Create the response containing the new JWT token and the refresh token
+//       // If you generate a new refresh token
+//        return new AuthResponseDTO(newAccessToken, newRefreshToken);
+//
+//    }
 }

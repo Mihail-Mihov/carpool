@@ -48,7 +48,10 @@ import java.util.function.Function;
                     .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                     .compact();
 
+            System.out.println(  "SECRET KEY: " + secretKey);
+            System.out.println("äuthentication" + authentication.getName() + authentication.getAuthorities());
             return token;
+
         }
 
         @Override
@@ -57,6 +60,11 @@ import java.util.function.Function;
 
             Map<String, Object> claims = new HashMap<>();
             claims.put("type", "refresh");
+
+            // Добавяне на роли в claims
+            claims.put("roles", authentication.getAuthorities().stream()
+                    .map(Object::toString)
+                    .toList());
 
             return Jwts.builder()
                     .setClaims(claims)
@@ -79,7 +87,7 @@ import java.util.function.Function;
         @Override
         public boolean isTokenValid(String token, String username) {
             final String name =  extractUsername(token);
-            return name.equals(username) && extractExpiration(token).before(new Date());
+            return name.equals(username) && extractExpiration(token).after(new Date());
         }
 
         public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -93,7 +101,6 @@ import java.util.function.Function;
             }
 
             return Jwts
-                    //v uroka beshe .parserBuilder() no s nego garmi
                     .parser()
                     .setSigningKey(getSignInKey())
                     .build()

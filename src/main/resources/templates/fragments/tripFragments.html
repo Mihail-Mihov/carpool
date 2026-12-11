@@ -1,0 +1,123 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="tripModal"
+     class="modal fade" id="tripDetailModal" tabindex="-1" aria-labelledby="tripModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+            <div class="modal-header bg-primary text-white rounded-top-4">
+                <h5 class="modal-title" id="tripModalLabel">
+                    🚗 Детайли за пътуването
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <!-- Маршрут и дата/час -->
+                <div class="d-flex align-items-center mb-4 bg-light p-3 rounded-3">
+                    <div class="text-center me-3">
+                        <span class="badge bg-primary px-3 py-2 fs-6" th:text="${trip.fromCity}">София</span>
+                        <div class="my-1 text-muted"><i class="fas fa-arrow-down"></i></div>
+                        <span class="badge bg-success px-3 py-2 fs-6" th:text="${trip.toCity}">Пловдив</span>
+                    </div>
+                    <div class="ms-auto text-end text-muted small">
+                        <div>📅 <strong th:text="${trip.departureDate}">12.06.2026</strong></div>
+                        <div>🕒 <strong th:text="${trip.departureTime}">18:30</strong></div>
+                    </div>
+                </div>
+
+                <!-- Информация за шофьора -->
+                <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">Информация за шофьора</h6>
+                <div class="mb-4">
+                    <h6 class="mb-1 fw-bold" th:text="${trip.driverName}">Иван Иванов</h6>
+                    <div class="text-muted small">
+                        📱 Телефон:
+                        <strong th:if="${trip.driver != null and trip.driver.phoneNumber != null}"
+                                th:text="${trip.driver.phoneNumber}">0888123456</strong>
+                        <span th:unless="${trip.driver != null and trip.driver.phoneNumber != null}">Не е посочен</span>
+                    </div>
+                </div>
+
+                <!-- Информация за автомобила -->
+                <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">🚗 Автомобил</h6>
+                <div class="mb-4">
+                    <div th:if="${trip.driver != null and trip.driver.car != null and trip.driver.car.carBrand != null and !trip.driver.car.carBrand.isBlank()}"
+                         class="d-flex align-items-center p-2 bg-light rounded border">
+
+                        <img th:src="@{'https://cdn.imagin.studio/getimage?customer=hrjavascript-mastery&make=' + ${trip.driver.car.carBrand} + '&modelFamily=' + ${trip.driver.car.carModel} + '&zoomType=fullscreen'}"
+                             onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/741/741407.png';"
+                             alt="Car"
+                             style="width: 130px; height: 80px; object-fit: contain;"
+                             class="me-3">
+
+                        <div>
+                            <h6 class="mb-0 fw-bold" th:text="${trip.driver.car.carBrand + ' ' + (trip.driver.car.carModel != null ? trip.driver.car.carModel : '')}">Audi</h6>
+                            <small class="text-muted" th:if="${trip.driver.car.carYear != null}" th:text="${'Година: ' + trip.driver.car.carYear}">Година: 2020</small>
+                        </div>
+                    </div>
+
+                    <div th:unless="${trip.driver != null and trip.driver.car != null and trip.driver.car.carBrand != null and !trip.driver.car.carBrand.isBlank()}" class="text-muted small">
+                        Няма добавена информация за автомобила.
+                    </div>
+                </div>
+
+                <!-- Свободни места -->
+                <div class="d-flex justify-content-between align-items-center bg-warning bg-opacity-10 p-2 rounded-3 text-warning-dark">
+                    <span>Свободни места за резервация:</span>
+                    <span class="fw-bold fs-5">🪑 <span th:text="${trip.availableSeats}">3</span></span>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Затвори</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var modalEl = document.getElementById('tripDetailModal');
+            if (modalEl) {
+                var myModal = new bootstrap.Modal(modalEl);
+                myModal.show();
+
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    document.getElementById('modal-container').innerHTML = '';
+                });
+
+                const dismissButtons = modalEl.querySelectorAll('[data-bs-dismiss="modal"]');
+                dismissButtons.forEach(function(btn) {
+                    btn.addEventListener('click', function(){
+                        if (document.activeElement) {
+                            document.activeElement.blur();
+                        }
+                        myModal.hide();
+                    });
+                });
+            }
+        })();
+    </script>
+</div>
+
+<!--<div th:fragment="errorModal" class="modal fade" id="errorDetailModal" tabindex="-1" aria-labelledby="tripModalLabel" aria-hidden="true">-->
+<!--    <div class="modal-dialog modal-dialog-centered">-->
+<!--        <div class="modal-content shadow-lg border-0 rounded-4">-->
+<!--            <div class="modal-header bg-primary text-white rounded-top-4">-->
+<!--                <h5 class="modal-title" id="errorModalLabel">-->
+<!--                   Няма открито пътуване-->
+<!--  &lt;!&ndash;-->
+<!--  todo da vidq da opravq tozi modal za greshno ID  na patuvane&ndash;&gt;-->
+
+<!--                </h5>-->
+<!--                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--    <script>-->
+<!--        (function() {-->
+<!--            var modalEl = document.getElementById('errorDetailModal');-->
+<!--            if (modalEl) {-->
+<!--                var myModal = new bootstrap.Modal(modalEl);-->
+<!--                myModal.show();-->
+<!--            }-->
+<!--        })();-->
+<!--    </script>-->
+<!--</div>-->
+

@@ -1,5 +1,6 @@
 package com.example.carpool.model.binding;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,7 +10,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LoginDTO {
 
+    @NotBlank(message = "Потребителското име е задължително")
     private String username;
+    @NotBlank(message = "Паролата е задължителна")
     private String password;
 
     public String getUsername() {

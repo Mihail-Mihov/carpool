@@ -1,66 +1,151 @@
-<!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout}">
 
-    <link href="https://cdn.jsdelivr.net/npm/mdb-ui-kit/css/mdb.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+<section class="py-4" style="background-color: #eee;">
 
-      <script type="module"  th:src="@{/js/main.js}"></script>
+    <div th:if="${successMessage}" class="alert alert-success text-center" role="alert">
+        <span th:text="${successMessage}"></span>
+    </div>
+    <script th:if="${successMessage}">
+        setTimeout(() => window.location.href = '/home', 2000);
+    </script>
 
-
-    <!-- leaflet part -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
-    <!-- Включване на MDB CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/5.0.0/mdb.min.css">
-    <!-- Включване на Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link th:href="@{/styles/main.css}" rel="stylesheet" />
-
-    <!-- Make sure you put this AFTER Leaflet's CSS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin=""></script>
-
-    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
-
-
-</head>
-<body>
-<div class="container">
-
-    <div th:replace="fragments/commons::navigation"></div>
-
-</div>
-
-<div class="container mt-4">
     <h2 class="text-center">Споделели своето пътуване!</h2>
 
-
     <form class="form-inline">
-        <label for="fromCity" >От град</label>
-        <input type="text" class="form-control mb-2 mr-sm-2 ms-2" id="fromCity" placeholder="Начална точка">
+        <label for="fromCity">От град</label>
+        <input type="text" class="form-control mb-2 mr-sm-2 ms-2"
+               id="fromCity" name="fromCity" placeholder="Начална точка">
 
-        <label for="toCity" >До град</label>
-        <input type="text" class="form-control mb-2 mr-sm-2 ms-2" id="toCity" placeholder="Крайна точка">
+        <label for="toCity">До град</label>
+        <input type="text" class="form-control mb-2 mr-sm-2 ms-2"
+               id="toCity" name="toCity" placeholder="Крайна точка">
+
+        <button id="addTripBtn"
+                class="btn btn-primary mb-2 ms-2"
+                hx-get="/trips/new-trip-form"
+                hx-include="#fromCity, #toCity"
+                hx-target="#modal-trip-container"
+                hx-swap="innerHTML">
+            ➕ Добави пътуване
+        </button>
     </form>
 
-    <!-- Картата ще бъде тук -->
-    <div id="map" style="height: 500px;"></div>
+    <div id="modal-trip-container"></div>
 
+
+    <div id="map" style="height: 500px;"></div>
 
     <button id="showRoute" class="btn btn-primary mt-2">Покажи маршрут</button>
     <button id="deleteRoute" class="btn btn-primary mt-2">Изчисти маршрут</button>
 
+    <div class="container mt-4">
+        <h3 class="text-center mb-3">Последно добавени пътувания</h3>
 
-</div>
 
-<!-- Optional JavaScript -->
-<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-<script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-</body>
+        <div class="card p-3 mb-3 shadow-sm border-0 mx-auto" style="background-color: #f8f9fa; max-width: 600px;">
+            <div class="row g-2 align-items-center">
+                <div class="col">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text"
+                               class="form-control border-start-0 ps-0"
+                               id="destinationSearch"
+                               name="query"
+                               placeholder="Търси по начален или краен град..."
+                               autocomplete="off"
+                               hx-get="/trips/search"
+                               hx-trigger="keyup delay:300ms, change"
+                               hx-target="#trips-table-body"
+                               hx-swap="outerHTML">
+                    </div>
+
+                    <datalist id="cities-list"></datalist>
+                </div>
+               
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success text-center" role="alert">
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div id="errorMessage" th:if="${errorMessage}" class="alert alert-danger text-center" role="alert">
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+
+        <div class="table-responsive shadow-sm rounded bg-white" style="max-height: 520px; overflow-y: auto;">
+            <table class="table table-striped table-hover mb-0 align-middle text-center">
+                <thead style="position: sticky; top: 0; z-index: 10; background-color: #eee; color: #333; border-bottom: 2px solid #ddd;">
+                <tr>
+                    <th scope="col">От</th>
+                    <th scope="col">До</th>
+                    <th scope="col">Дата</th>
+                    <th scope="col">Час</th>
+                    <th scope="col">Места</th>
+                    <th scope="col">Шофьор</th>
+                    <th scope="col">Действие</th>
+                    <th scope="col">Детайли</th>
+                </tr>
+                </thead>
+
+                <!-- 💡 ВАЖНО: th:fragment е поставен директно върху <tbody> -->
+                <tbody id="trips-table-body" th:fragment="tripsTableBody">
+                <tr th:each="trip : ${lastTrips}">
+                    <td th:text="${trip.fromCity}">София</td>
+                    <td th:text="${trip.toCity}">Пловдив</td>
+                    <td th:text="${trip.departureDate}">2025-08-01</td>
+                    <td th:text="${trip.departureTime}">08:00</td>
+                    <td th:text="${trip.availableSeats}">3</td>
+                    <td>
+                        <a th:if="${trip.driver != null}"
+                           th:href="@{/users/{id}(id=${trip.driver.id})}"
+                           th:text="${trip.driver.username}"></a>
+                        <span th:if="${trip.driver == null}">Няма шофьор</span>
+                    </td>
+                    <td>
+                        <button th:if="${reservedTripIds != null and #lists.contains(reservedTripIds, trip.id)}"
+                                class="btn btn-secondary btn-sm py-0 px-2"
+                                style="font-size: 0.8rem;"
+                                disabled>
+                            ✓ Запазено
+                        </button>
+
+                        <form th:unless="${reservedTripIds != null and #lists.contains(reservedTripIds, trip.id)}"
+                              th:action="@{/trips/reserve/{id}(id=${trip.id})}"
+                              method="post"
+                              th:attr="hx-post=@{/trips/reserve/{id}(id=${trip.id})}"
+                              hx-swap="outerHTML"
+                              hx-target="this">
+                            <button type="submit"
+                                    class="btn btn-success btn-sm"
+                                    th:disabled="${trip.availableSeats == 0}">
+                                Запази място
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <button class="btn btn-outline-info btn-sm rounded-circle p-1"
+                                style="width: 32px; height: 32px; line-height: 1;"
+                                th:attr="hx-get=@{/trips/{id}/modal-details(id=${trip.id})}"
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML"
+                                title="Преглед на детайли">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(lastTrips)}">
+                    <td colspan="8" class="text-muted py-4">Няма намерени пътувания по избраните критерии.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
 </html>

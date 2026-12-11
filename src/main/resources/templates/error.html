@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Грешка</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css"/>
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        <h1 class="display-6">⚠ Възникна грешка</h1>
+        <p><strong>Код:</strong> <span th:text="${status}">500</span></p>
+        <p><strong>Грешка:</strong> <span th:text="${error}">Internal Server Error</span></p>
+        <p><strong>Съобщение:</strong> <span th:text="${message}">Нещо се обърка</span></p>
+        <p><strong>Път:</strong> <span th:text="${path}">/some/url</span></p>
+        <a class="btn btn-primary mt-3" href="/" role="button">🔙 Към началната страница</a>
+    </div>
+</div>
+</body>
+</html>

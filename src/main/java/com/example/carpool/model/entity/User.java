@@ -1,10 +1,12 @@
 package com.example.carpool.model.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
@@ -16,6 +18,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Data
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User implements UserDetails {
 
     @Id
@@ -24,72 +27,79 @@ public class User implements UserDetails {
     private Instant created;
     private Instant modified;
     private boolean isActive;
+
+    @Column(unique = true, nullable = false)
     private String username;
     private String password;
     private String homeTown;
-    private String phoneNumber;
-    private String carDescription;
+    private Integer phoneNumber;
+
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "car_id", referencedColumnName = "id")
+    private Car car;
+
+    @Column(unique = true, nullable = false)
     private String email;
+
+    //todo da napravq reiting ot 1-10
+    private long rating;
+    private int ridesOffered;
+    private int ridesTaken;
+    private String facebookLink;
+    private String instagramLink;
+    private String firstName;
+    private String lastName;
     @Lob
-    private String profilePictureUrl;
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private Set<UserRoles> roles;
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] profileImage;
+    @Column(nullable = false, name = "role")
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> roles;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_followers",
+            joinColumns = @JoinColumn(name = "follower_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User> following;
+    @ManyToMany(mappedBy = "following", fetch = FetchType.LAZY)
+    private Set<User> followers;
 
     public User() {
         this.roles = new HashSet<>();
-        this.profilePictureUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHUvOd8Q-VihyupbJCdgjIR2FxnjGtAgMu3g&usqp=CAU";
+        this.followers = new HashSet<>();
+        this.followers = new HashSet<>();
     }
 
-    @PrePersist
-    public void beforeCreate(){
-        this.created = Instant.now();
-    }
-
-    @PostPersist
-    public void onUpdate(){
-        this.modified = Instant.now();
-    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();
     }
 
-    public String getPassword() {
-        return password;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
     @Override
     public boolean isAccountNonExpired() {
-        return true;
+        return UserDetails.super.isAccountNonExpired();
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return UserDetails.super.isAccountNonLocked();
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true;
+        return UserDetails.super.isCredentialsNonExpired();
     }
 
     @Override
     public boolean isEnabled() {
-        return true;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public Set<UserRoles> getRoles() {
-        return roles;
+        return UserDetails.super.isEnabled();
     }
 
     public Long getId() {
@@ -124,8 +134,16 @@ public class User implements UserDetails {
         isActive = active;
     }
 
+    public String getUsername() {
+        return username;
+    }
+
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
     }
 
     public void setPassword(String password) {
@@ -140,37 +158,129 @@ public class User implements UserDetails {
         this.homeTown = homeTown;
     }
 
-    public String getPhoneNumber() {
+    public Integer getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
+    public void setPhoneNumber(Integer phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
-    public String getCarDescription() {
-        return carDescription;
+    public Car getCar() {
+        return car;
     }
 
-    public void setCarDescription(String carDescription) {
-        this.carDescription = carDescription;
+    public void setCar(Car car) {
+        this.car = car;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
     }
 
-    public String getProfilePictureUrl() {
-        return profilePictureUrl;
+    public long getRating() {
+        return rating;
     }
 
-    public void setProfilePictureUrl(String profilePictureUrl) {
-        this.profilePictureUrl = profilePictureUrl;
+    public void setRating(long rating) {
+        this.rating = rating;
     }
 
-    public void setRoles(Set<UserRoles> roles) {
+    public int getRidesOffered() {
+        return ridesOffered;
+    }
+
+    public void setRidesOffered(int ridesOffered) {
+        this.ridesOffered = ridesOffered;
+    }
+
+    public int getRidesTaken() {
+        return ridesTaken;
+    }
+
+    public void setRidesTaken(int ridesTaken) {
+        this.ridesTaken = ridesTaken;
+    }
+
+    public String getFacebookLink() {
+        return facebookLink;
+    }
+
+    public void setFacebookLink(String facebookLink) {
+        this.facebookLink = facebookLink;
+    }
+
+    public String getInstagramLink() {
+        return instagramLink;
+    }
+
+    public void setInstagramLink(String instagramLink) {
+        this.instagramLink = instagramLink;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public byte[] getProfileImage() {
+        return profileImage;
+    }
+
+    public void setProfileImage(byte[] profileImage) {
+        this.profileImage = profileImage;
+    }
+
+    public Set<Role> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<Role> roles) {
         this.roles = roles;
     }
 
+    public Set<User> getFollowing() {
+        return following;
+    }
 
+    public void setFollowing(Set<User> following) {
+        this.following = following;
+    }
+
+    public Set<User> getFollowers() {
+        return followers;
+    }
+
+    public void setFollowers(Set<User> followers) {
+        this.followers = followers;
+    }
+
+    // ВАЖНО: equals и hashCode САМО по 'id'!
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id != null && id.equals(user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

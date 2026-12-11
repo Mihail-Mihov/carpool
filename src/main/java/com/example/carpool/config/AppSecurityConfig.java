@@ -18,13 +18,16 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 
 import javax.crypto.spec.SecretKeySpec;
 
 
 @Configuration
 @EnableWebSecurity
-public class AppSecurityConfig   {
+public class AppSecurityConfig {
 
 
     private final String jwtKey = "1525668cda001cf3dd995ef460fb3d7eb3d8af3826ff87611cb271083b99892e";
@@ -35,31 +38,53 @@ public class AppSecurityConfig   {
     @Autowired
     private UserDetailsService userDetailsService;
 
+    @Autowired
+    private JwtAuthEntryPoint jwtAuthEntryPoint;
+
+
+    @Bean
+    public SpringSecurityDialect springSecurityDialect() {
+        return new SpringSecurityDialect();
+    }
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        // 1. Настройваме хендлъра да търси токена без конкретно име на атрибут
+//        CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
+//        requestHandler.setCsrfRequestAttributeName(null);
+
         return http
+                // Изключваме изцяло CSRF, тъй като JWT с SameSite=Lax пази сайта напълно
                 .csrf(csrf -> csrf.disable())
+//                .csrf(csrf -> csrf
+//                        .ignoringRequestMatchers("/api/user/uploadProfilePicture") // kachvane na profilna snimka (inache multipart faila garmi 403)
+//                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+//                        .csrfTokenRequestHandler(requestHandler)
+//                        .ignoringRequestMatchers("/login", "/logout")
+//                )
+                .logout(logout -> logout
+                          .logoutUrl("/logout")
+                        .deleteCookies("jwt")
+                        .logoutSuccessUrl("/home")
+                )
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/", "/register", "/login","/api/auth/**","webjars/bootstrap/**").permitAll();
+                    auth.requestMatchers("/", "/register", "/home", "/error", "/login-form",
+                            "/js/**", "/styles/**", "/auth/**", "/css/**", "/images/**", "/webjars/**", "/login",
+                            "/trips/**", "/users/**", "/api/image/**").permitAll();
                     auth.requestMatchers("/api/admin").hasRole("ADMIN");
                     auth.requestMatchers("/api/user/**").authenticated();
                     auth.anyRequest().authenticated();
                 })
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .usernameParameter("email")
-                        .permitAll()
-                        .defaultSuccessUrl("/home", true)
-                        .failureUrl("/login?error=true")
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout=true").permitAll()
-                )
+
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+               // .addFilterBefore(jwtAuthenticationFilter, org.springframework.security.web.csrf.CsrfFilter.class)
+                // - така беше преди, не мога да разбера каква е разликата
+
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthEntryPoint))
                 .sessionManagement(sessionManagement ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .userDetailsService(userDetailsService)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
@@ -82,7 +107,9 @@ public class AppSecurityConfig   {
 
     @Bean
     public JwtDecoder jwtDecoder() {
-        SecretKeySpec secretKey = new SecretKeySpec(this.jwtKey.getBytes(), 0, this.jwtKey.getBytes().length, "RSA");
-        return NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm(MacAlgorithm.HS256).build();
+        SecretKeySpec secretKey = new SecretKeySpec(this.jwtKey.getBytes(), "HmacSHA256");
+        return NimbusJwtDecoder.withSecretKey(secretKey)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
     }
 }

@@ -1,0 +1,69 @@
+<div  xmlns:th="http://www.thymeleaf.org"
+      th:fragment="tripFormModal">
+    <div class="modal fade show d-block" tabindex="-1" role="dialog"
+         style="background-color: rgba(0,0,0,0.5);"
+         th:fragment="tripFormModal">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+
+                <form th:action="@{/trips/newTrip}"
+                      method="post"
+                      th:object="${trip}"
+                      hx-post="/trips/newTrip"
+                      hx-target="#modal-container"
+                      hx-swap="innerHTML">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Ново пътуване</h5>
+                        <button type="button" class="btn-close" aria-label="Затвори" onclick="closeModal()"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">От</label>
+                            <input type="text" class="form-control" th:field="*{fromCity}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('fromCity')}" class="text-danger">
+                            <span th:errors="*{fromCity}"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">До</label>
+                            <input type="text" class="form-control" th:field="*{toCity}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('toCity')}" class="text-danger">
+                            <span th:errors="*{toCity}"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Дата</label>
+                            <input type="date" class="form-control" th:field="*{departureDate}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('departureDate')}" class="text-danger">
+                            <span th:errors="*{departureDate}"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Час</label>
+                            <input type="time" class="form-control" th:field="*{departureTime}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('departureTime')}" class="text-danger">
+                            <span th:errors="*{departureTime}"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Свободни места</label>
+                            <input type="number" min="1" class="form-control" th:field="*{availableSeats}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('availableSeats')}" class="text-danger">
+                            <span th:errors="*{availableSeats}"></span>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Запази</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Затвори</button>
+<!--                        tuka beshe closeNewTripModal() ama mislq che i closeModal moje da raboti vmesto nego-->
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

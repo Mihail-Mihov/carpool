@@ -1,37 +1,51 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:fragment="headerfiles">
-    <meta charset="UTF-8" />
-</head>
-<body>
+<nav th:fragment="navigation" class="navbar navbar-expand-lg navbar-light bg-light"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security" xmlns:th="http://www.w3.org/1999/xhtml">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/home">
+        <span class="logo-icon">🚗</span>
+        <span class="logo-text">
+        <span class="logo-main">Carpool</span><span class="logo-dot">.bg</span>
+    </span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
+            aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
 
-    <nav th:fragment="navigation" class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">Profile</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNavDropdown">
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Features</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Pricing</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Dropdown link
-                    </a>
-                    <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                        <a class="dropdown-item" href="#">Action</a>
-                        <a class="dropdown-item" href="#">Another action</a>
-                        <a class="dropdown-item" href="#">Something else here</a>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </nav>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+                <span class="nav-link">Здравей, <span sec:authentication="name"></span>!</span>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/api/user">Профил</a>
+            </li>
 
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink"
+                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Опции
+                </a>
+                <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                    <a class="dropdown-item" href="#">Настройки</a>
+                    <form th:action="@{/logout}"  method="post" style="display:inline;">
+<!--                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />-->
+                        <button type="submit" class="dropdown-item" style="border:none; background:none; padding=0;">
+                            Изход
+                        </button>
+                    </form>
+                </div>
+            </li>
 
-</body>
-</html>
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+            <button class="btn btn-outline-primary ml-2 mt-1"
+                    hx-get="/auth/login-request"
+                    hx-target="#modal-container"
+                    hx-trigger="click"
+                    hx-swap="innerHTML">Вход</button>
+            </li>
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+                <a class="btn btn-outline-primary ml-2 mt-1" href="/register">Регистрация</a>
+            </li>
+        </ul>
+    </div>
+</nav>

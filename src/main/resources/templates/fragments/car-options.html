@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="model-options">
+    <option value="">-- Избери модел --</option>
+    <option th:each="m : ${models}"
+            th:value="${m}"
+            th:text="${m}">
+    </option>
+</div>
+
+</body>
+</html>

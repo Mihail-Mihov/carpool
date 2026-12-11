@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout}">
+
+<section class="py-4" style="background-color: #eee;">
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-body text-center">
+                        <h5 th:if="${isCurrentUser}" th:text="${userDTO.username}" class="my-3"></h5>
+                        <h5 th:if="${!isCurrentUser}" th:text="${otherUser.username}" class="my-3"></h5>
+
+                        <img th:if="${isCurrentUser}" th:src="@{/api/image/{id}(id=${userDTO.id})}" alt="Profile image"
+                             class="rounded-circle img-fluid" style="width: 150px; height: 150px; object-fit: cover;">
+                        <img th:if="${!isCurrentUser}" th:src="@{/api/image/{id}(id=${otherUser.id})}" alt="Profile image"
+                             class="rounded-circle img-fluid" style="width: 150px; height: 150px; object-fit: cover;">
+
+                        <div class="d-flex justify-content-center mb-2 mt-3">
+                            <div th:if="${!isCurrentUser}" class="d-flex flex-column gap-2 mb-2 mt-3 px-3 w-100">
+                                <!-- Бутон за следване/премахване -->
+                                <div th:replace="~{fragments/userFragments :: followButton(targetUser=${otherUser})}"></div>
+
+                                <!-- Бутон за съобщение -->
+                                <button type="button" class="btn btn-outline-primary btn-sm w-100">
+                                    ✉️ Съобщение
+                                </button>
+                            </div>
+                        </div>
+
+                        <form th:if="${isCurrentUser}"
+                              th:action="@{/api/user/uploadProfilePicture}" method="post" enctype="multipart/form-data">
+                            <label for="file-upload" class="custom-file-upload">
+                                📁 Избери профилна снимка
+                            </label>
+                            <input id="file-upload" type="file" name="image" accept="image/*" onchange="updateFileName()">
+                            <br><span id="file-name" style="margin-left:10px; color:gray;"></span>
+                            <br><button class="btn btn-primary btn-sm mt-2" type="submit">Качи</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mb-4 shadow-sm" th:if="${profileUser != null}">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span>👥 Приятели / Следвани</span>
+                        <span class="badge bg-secondary rounded-pill"
+                              th:text="${profileUser?.following != null ? profileUser.following.size() : 0}">0</span>
+                    </div>
+
+                    <div class="card-body p-2 overflow-auto" style="max-height: 250px;">
+                        <ul class="list-group list-group-flush"
+                            th:if="${profileUser?.following != null and !profileUser.following.isEmpty()}">
+                            <li th:each="friend : ${profileUser.following}"
+                                class="list-group-item d-flex align-items-center justify-content-between p-2 border-bottom-0">
+
+                                <div class="d-flex align-items-center">
+                                    <img th:if="${friend.profileImage != null}"
+                                         th:src="@{/api/image/{id}(id=${friend.id})}"
+                                         class="rounded-circle me-2"
+                                         style="width: 35px; height: 35px; object-fit: cover;" alt="Avatar">
+
+                                    <img th:unless="${friend.profileImage != null}"
+                                         src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                                         class="rounded-circle me-2"
+                                         style="width: 35px; height: 35px; object-fit: cover;" alt="Avatar">
+
+                                    <div>
+                                        <a th:href="@{/users/{id}(id=${friend.id})}"
+                                           class="text-decoration-none fw-bold text-dark small d-block"
+                                           th:text="${friend.firstName != null ? friend.firstName + ' ' + friend.lastName : friend.username}">
+                                            Име Фамилия
+                                        </a>
+                                        <small class="text-muted" style="font-size: 0.75rem;" th:text="${'@' + friend.username}">@username</small>
+                                    </div>
+                                </div>
+
+                                <a th:href="@{/users/{id}(id=${friend.id})}" class="btn btn-sm btn-light p-1" title="Преглед профил">
+                                    👤
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div th:unless="${profileUser?.following != null and !profileUser.following.isEmpty()}"
+                             class="text-center text-muted py-3 small">
+                            Все още няма добавени приятели.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4 mb-lg-0">
+                    <div th:replace="~{fragments/userFragments :: userSocials}"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div th:replace="~{fragments/userFragments :: userInfo}"></div>
+                </div>
+
+                <div class="row">
+                    <!-- Организирани пътувания -->
+                    <div class="col-md-6">
+                        <div class="card mb-4 mb-md-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="mb-4 text-dark font-weight-bold">🚗 Организирани пътувания</p>
+
+                                <div th:if="${#lists.isEmpty(createdTrips)}" class="text-muted text-center py-3">
+                                    <p class="small mb-0">Все още няма създадени пътувания.</p>
+                                </div>
+
+                                <div th:unless="${#lists.isEmpty(createdTrips)}"
+                                     class="overflow-y-auto custom-profile-scroll"
+                                     style="max-height: 380px; padding-right: 5px;">
+
+                                    <div class="list-group list-group-flush">
+                                        <div th:each="trip : ${createdTrips}" class="list-group-item px-0 py-3">
+                                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                                <h6 class="mb-1 fw-bold">
+                                                    <span th:text="${trip.fromCity}">София</span>
+                                                    <span>→</span>
+                                                    <span th:text="${trip.toCity}">Пловдив</span>
+                                                </h6>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-1 text-muted" style="font-size: 0.85rem;">
+                                                <span>
+                                                    📅 <span th:text="${trip.departureDate}">12.06.2026</span>
+                                                    🕒 <span th:text="${trip.departureTime}">18:30</span>
+                                                </span>
+                                                <span>🪑 <span th:text="${trip.availableSeats}">3</span> места</span>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                                <button th:hx-get="@{/trips/{id}/modal-details(id=${trip.id})}"
+                                                        hx-target="#modal-container"
+                                                        hx-trigger="click"
+                                                        hx-swap="innerHTML"
+                                                        class="btn btn-sm btn-link text-primary p-0 d-block text-start">
+                                                    Виж детайли →
+                                                </button>
+
+                                                <div th:if="${!isCurrentUser and (trip.departureDate > #temporals.createToday() or (trip.departureDate == #temporals.createToday() and trip.departureTime > #temporals.createNow().toLocalTime()))}">
+                                                    <button th:if="${reservedTripIds != null and #lists.contains(reservedTripIds, trip.id)}"
+                                                            class="btn btn-secondary btn-sm py-0 px-2"
+                                                            style="font-size: 0.8rem;"
+                                                            disabled>
+                                                        ✓ Запазено
+                                                    </button>
+
+                                                    <form th:unless="${reservedTripIds != null and #lists.contains(reservedTripIds, trip.id)}"
+                                                          th:action="@{/trips/reserve/{id}(id=${trip.id})}"
+                                                          method="post"
+                                                          th:attr="hx-post=@{/trips/reserve/{id}(id=${trip.id})}"
+                                                          hx-swap="outerHTML"
+                                                          hx-target="this">
+                                                        <button type="submit"
+                                                                class="btn btn-success btn-sm py-0 px-2"
+                                                                style="font-size: 0.8rem;"
+                                                                th:disabled="${trip.availableSeats == 0}">
+                                                            Запази място
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Пътувания като спътник -->
+                    <div class="col-md-6">
+                        <div class="card mb-4 mb-md-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <p class="mb-4 text-dark font-weight-bold">🎒 Пътувания като спътник</p>
+
+                                <div th:if="${#lists.isEmpty(joinedTrips)}" class="text-muted text-center py-3">
+                                    <p class="small mb-0">Няма участия в други пътувания.</p>
+                                </div>
+
+                                <div th:unless="${#lists.isEmpty(joinedTrips)}"
+                                     class="overflow-y-auto custom-profile-scroll"
+                                     style="max-height: 380px; padding-right: 5px;">
+
+                                    <div class="list-group list-group-flush">
+                                        <div th:each="trip : ${joinedTrips}" class="list-group-item px-0 py-3">
+                                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                                <h6 class="mb-1 fw-bold">
+                                                    <span th:text="${trip.fromCity}">Варна</span>
+                                                    <span>→</span>
+                                                    <span th:text="${trip.toCity}">Бургас</span>
+                                                </h6>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-1 text-muted" style="font-size: 0.85rem;">
+                                                <span>
+                                                    📅 <span th:text="${trip.departureDate}">15.06.2026</span>
+                                                    🕒 <span th:text="${trip.departureTime}">09:00</span>
+                                                </span>
+                                                <span>👤 Шофьор: <span th:text="${trip.driverName}">Иван</span></span>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                                <button th:hx-get="@{/trips/{id}/modal-details(id=${trip.id})}"
+                                                        hx-target="#modal-container"
+                                                        hx-trigger="click"
+                                                        hx-swap="innerHTML"
+                                                        class="btn btn-sm btn-link text-primary p-0 d-block text-start">
+                                                    Виж детайли →
+                                                </button>
+
+                                                <div th:if="${!isCurrentUser and (trip.departureDate > #temporals.createToday() or (trip.departureDate == #temporals.createToday() and trip.departureTime > #temporals.createNow().toLocalTime()))}">
+                                                    <form th:action="@{/trips/reserve/{id}(id=${trip.id})}"
+                                                          method="post"
+                                                          th:attr="hx-post=@{/trips/reserve/{id}(id=${trip.id})}"
+                                                          hx-swap="outerHTML"
+                                                          hx-target="this">
+                                                        <button type="submit"
+                                                                class="btn btn-success btn-sm py-0 px-2"
+                                                                style="font-size: 0.8rem;"
+                                                                th:disabled="${trip.availableSeats == 0}">
+                                                            Запази място
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-container"></div>
+</section>
+</html>

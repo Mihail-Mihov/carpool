@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+
+<div xmlns:th="http://www.thymeleaf.org"
+     th:fragment="followButton(targetUser)"
+     id="follow-button-container"
+     class="w-100"
+     hx-target="this"
+     hx-swap="outerHTML">
+
+    <button th:if="${targetUser != null}"
+            th:hx-post="@{/users/{id}/follow(id=${targetUser.id})}"
+            class="btn btn-sm w-100"
+            th:classappend="${isFollowing} ? 'btn-outline-danger' : 'btn-primary'">
+        <span th:text="${isFollowing} ? '❌ Премахни от приятели' : '➕ Добави в приятели'"></span>
+    </button>
+</div>
+
+<!-- Фрагмент за РЕДАКЦИЯ на профила -->
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="update" hx-target="this" hx-swap="outerHTML" class="card-body">
+    <form th:object="${userDTO}" hx-post="/api/updateUserInfoWithChanges">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 mb-0" for="firstName">Име</label>
+            <input class="col-sm-9 form-control form-control-sm" type="text" id="firstName" name="firstName" th:field="*{firstName}">
+        </div>
+        <hr>
+        <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 mb-0" for="email">Имейл</label>
+            <input class="col-sm-9 form-control form-control-sm" type="text" id="email" name="email" th:field="*{email}">
+        </div>
+        <hr>
+        <div class="row mb-2 align-items-center">
+            <label class="col-sm-3 mb-0" for="phoneNumber">Телефон</label>
+            <input class="col-sm-9 form-control form-control-sm" type="text" id="phoneNumber" name="phoneNumber" th:field="*{phoneNumber}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}">Невалиден телефон</div>
+        </div>
+        <hr>
+
+        <!-- Секция за автомобила -->
+        <h6 class="text-muted mb-3">🚗 Моят автомобил</h6>
+
+        <div class="mb-3">
+            <label for="carBrand" class="form-label small fw-bold">Марка автомобил</label>
+            <select id="carBrand"
+                    name="carBrand"
+                    class="form-select form-select-sm"
+                    hx-get="/cars/models"
+                    hx-trigger="change"
+                    hx-target="#carModel"
+                    hx-swap="outerHTML"
+                    hx-indicator="#loading-spinner">
+                <option value="">-- Избери марка --</option>
+                <option th:each="brand : ${allBrands}"
+                        th:value="${brand}"
+                        th:text="${brand}"
+                        th:selected="${userDTO != null and brand == userDTO.carBrand}">
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="carModel" class="form-label small fw-bold">Модел автомобил</label>
+            <div th:replace="~{fragments/userFragments :: carModelSelect}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="carYear" class="form-label small fw-bold">Година</label>
+            <input type="number" id="carYear" name="carYear" class="form-control form-control-sm" th:value="${userDTO.carYear}" placeholder="напр. 2018"/>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mt-3">
+            <button class="btn btn-sm btn-success px-3" type="submit">Запис</button>
+            <button class="btn btn-sm btn-outline-secondary px-3" hx-get="/api/userInfo">Назад</button>
+            <div id="loading-spinner" class="htmx-indicator spinner-border spinner-border-sm text-primary" role="status"></div>
+        </div>
+    </form>
+</div>
+
+<!-- Фрагмент за ПРЕГЛЕД на профила -->
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="userInfo">
+    <div th:if="${isCurrentUser}" hx-target="this" hx-swap="outerHTML" class="card-body">
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Име</p></div>
+            <div class="col-sm-9"><p th:text="${userDTO.firstName}" class="text-muted mb-0"></p></div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Имейл</p></div>
+            <div class="col-sm-9"><p th:text="${userDTO.email}" class="text-muted mb-0"></p></div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Телефон</p></div>
+            <div class="col-sm-9"><p th:text="${userDTO.phoneNumber}" class="text-muted mb-0"></p></div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Автомобил</p></div>
+            <div class="col-sm-9">
+                <div th:if="${userDTO.carBrand != null and !userDTO.carBrand.isEmpty()}" class="d-flex align-items-center p-2 bg-light rounded border">
+                    <img th:src="@{'https://cdn.imagin.studio/getimage?customer=hrjavascript-mastery&make=' + ${userDTO.carBrand} + '&modelFamily=' + ${userDTO.carModel} + '&zoomType=fullscreen'}"
+                         onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/741/741407.png';"
+                         alt="Car"
+                         style="width: 140px; height: 90px; object-fit: contain;"
+                         class="me-3">
+
+                    <div>
+                        <h6 class="mb-0 fw-bold" th:text="${userDTO.carBrand + ' ' + (userDTO.carModel != null ? userDTO.carModel : '')}">Audi</h6>
+                        <small class="text-muted" th:if="${userDTO.carYear != null}" th:text="${'Година: ' + userDTO.carYear}">Година: 2020</small>
+                    </div>
+                </div>
+                <!-- ЕТО ТУК БЕШЕ СЧУПЕНО И ОТРИЗАНО В ТВОЯ КОД: -->
+                <p th:unless="${userDTO.carBrand != null and !userDTO.carBrand.isEmpty()}" class="text-muted mb-0">Няма въведен автомобил.</p>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button hx-get="/api/updateUserInfo" class="btn btn-sm btn-outline-primary">
+                ✏️ Редакция
+            </button>
+        </div>
+    </div>
+
+    <div th:if="${!isCurrentUser}" class="card-body">
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Потребител</p></div>
+            <div class="col-sm-9"><p th:text="${otherUser.firstName}" class="text-muted mb-0"></p></div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Имейл</p></div>
+            <div class="col-sm-9"><p th:text="${otherUser.email}" class="text-muted mb-0"></p></div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Телефон</p></div>
+            <div class="col-sm-9"><p th:text="${otherUser.phoneNumber}" class="text-muted mb-0"></p></div>
+        </div>
+    </div>
+</div>
+
+<!-- HTMX ФРАГМЕНТ ЗА МОДЕЛИ -->
+<select xmlns:th="http://www.thymeleaf.org"
+        th:fragment="carModelSelect"
+        id="carModel"
+        name="carModel"
+        class="form-select form-select-sm">
+    <option value="">-- Избери модел --</option>
+    <option th:each="m : ${models}"
+            th:value="${m}"
+            th:text="${m}"
+            th:selected="${userDTO != null and m == userDTO.carModel}">
+    </option>
+</select>
+
+<!-- Социални мрежи -->
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="userSocials">
+    <div th:if="${isCurrentUser}" class="card-body p-0" hx-target="this" hx-swap="outerHTML">
+        <ul class="list-group list-group-flush rounded-3">
+            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <i class="fab fa-instagram fa-lg" style="color: #ac2bac;"></i>
+                <p th:text="${userDTO.instagramLink}" class="mb-0"></p>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <i class="fab fa-facebook-f fa-lg" style="color: #3b5998;"></i>
+                <p th:text="${userDTO.facebookLink}" class="mb-0"></p>
+            </li>
+        </ul>
+        <button hx-get="/api/updateUserSocials" class="btn btn-sm btn-outline-primary m-3">
+            ✏️ Редакция
+        </button>
+    </div>
+    <div th:if="${!isCurrentUser}" class="card-body p-0">
+        <ul class="list-group list-group-flush rounded-3">
+            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <i class="fab fa-instagram fa-lg" style="color: #ac2bac;"></i>
+                <p th:text="${otherUser.instagramLink}" class="mb-0"></p>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <i class="fab fa-facebook-f fa-lg" style="color: #3b5998;"></i>
+                <p th:text="${otherUser.facebookLink}" class="mb-0"></p>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="updateUserSocials" hx-target="this" hx-swap="outerHTML">
+    <form hx-post="/api/updateUserSocials" th:object="${userDTO}" class="card-body p-3">
+        <input type="hidden" th:field="*{id}"/>
+        <ul class="list-group list-group-flush rounded-3 mb-3">
+            <li class="list-group-item d-flex justify-content-between align-items-center p-2">
+                <i class="fab fa-instagram fa-lg" style="color: #ac2bac;"></i>
+                <input class="form-control form-control-sm ms-2" type="text" id="instagramLink" name="instagramLink" th:field="*{instagramLink}">
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center p-2">
+                <i class="fab fa-facebook-f fa-lg" style="color: #3b5998;"></i>
+                <input class="form-control form-control-sm ms-2" type="text" id="facebookLink" name="facebookLink" th:field="*{facebookLink}">
+            </li>
+        </ul>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-success w-50" type="submit">Запис</button>
+            <button class="btn btn-sm btn-outline-secondary w-50" hx-get="/api/userSocials">Назад</button>
+        </div>
+    </form>
+</div>
+
+
+
+</body>
+</html>

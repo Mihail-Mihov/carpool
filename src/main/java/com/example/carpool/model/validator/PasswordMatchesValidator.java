@@ -1,6 +1,6 @@
 package com.example.carpool.model.validator;
 
-import com.example.carpool.model.binding.UserDTO;
+import com.example.carpool.model.binding.RegisterDTO;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
@@ -14,7 +14,7 @@ public class PasswordMatchesValidator implements ConstraintValidator<PasswordMat
     @Override
     public boolean isValid(Object object, ConstraintValidatorContext context) {
 
-        UserDTO user = (UserDTO) object;
+        RegisterDTO user = (RegisterDTO) object;
         return user.getPassword().equals(user.getMatchingPassword());
     }
 

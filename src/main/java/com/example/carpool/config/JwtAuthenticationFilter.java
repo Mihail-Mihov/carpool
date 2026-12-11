@@ -31,29 +31,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
-        // Exclude certain routes like /api/auth/login, /api/login, /api/auth/register, and /api/register
-        String requestURI = request.getRequestURI();
+        final String email;
 
-        if (requestURI.startsWith("/api/auth/login") || requestURI.startsWith("/api/login") ||
-                requestURI.startsWith("/api/auth/register") || requestURI.startsWith("/api/register")) {
+        String jwt = null;
+        // Check if the header contains a valid JWT token
+        final String authorizationHeader = request.getHeader("Authorization");
+
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            jwt = authorizationHeader.substring(7); // Extract the token
+        }
+        // if not in header - check if cookies contains JWT token
+        if (jwt == null && request.getCookies() != null) {
+            for(var cookie : request.getCookies()) {
+                if ("jwt".equals(cookie.getName())){
+                    jwt = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+
+        // Continue without JWT processing if no token
+        if (jwt == null) {
+            System.out.println("JWT Filter е влязъл със заявка: " + request.getRequestURI());
             chain.doFilter(request, response);
             return;
         }
 
-        final String authorizationHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String email;
-
-        // Check if the header contains a valid JWT token
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            chain.doFilter(request, response); // Continue without JWT processing if no token
-            return;
-        }
-
-        jwt = authorizationHeader.substring(7); // Extract the token
         email = jwtService.extractUsername(jwt); // Extract username from token
 
         // Ensure that there is not already an authentication for this session
+        // тая логика малко ме съмнява
         if (StringUtils.isNotEmpty(email) && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             // Load user details from database
@@ -71,6 +79,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            System.out.println("Успешна автентикация за: " + email);
+        }
         // Continue the filter chain
         chain.doFilter(request, response);
     }

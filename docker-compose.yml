@@ -1,0 +1,28 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: carpool_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: carpool
+    ports:
+      - "3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: carpool_app
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db
+    volumes:
+      - .:/app  # ТОВА СВЪРЗВА ТВОЯ КОД С КОНТЕЙНЕРА
+      - ~/.m2:/root/.m2 # Това кешира библиотеките, за да не ги тегли всеки път
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/carpool?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+volumes:
+  db-data:
