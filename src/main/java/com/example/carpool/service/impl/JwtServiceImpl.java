@@ -48,8 +48,6 @@ import java.util.function.Function;
                     .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                     .compact();
 
-            System.out.println(  "SECRET KEY: " + secretKey);
-            System.out.println("äuthentication" + authentication.getName() + authentication.getAuthorities());
             return token;
 
         }
